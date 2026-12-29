@@ -1,0 +1,44 @@
+
+name: Build UltraClient JAR
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Extract ZIP
+        run: unzip -q UltraClient-Animated-1.20.1-Fabric.zip -d source
+
+      - name: Build mod
+        run: |
+          cd source/UltraClient-Animated-1.20.1-Fabric
+          gradle build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltraClient-JAR
+          path: source/UltraClient-Animated-1.20.1-Fabric/build/libs/*.jar
+          if-no-files-found: error
